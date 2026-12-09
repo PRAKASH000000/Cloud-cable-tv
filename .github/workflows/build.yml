@@ -37,7 +37,7 @@ jobs:
           fi
 
           python3 -c '
-          import base64, pathlib, re
+          import base64, pathlib
 
           manifest_b64 = (
               "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFu"
@@ -105,7 +105,7 @@ jobs:
               )
               svc_path.write_text(code, encoding="utf-8")
 
-          # Restore any <GenericType> angle brackets stripped by mobile browser paste
+          # Restore all <GenericType> angle brackets stripped by mobile browser paste
           p_path = pathlib.Path("app/src/main/java/com/example/cloudcable/PlayerActivity.kt")
           if p_path.exists():
               p_txt = p_path.read_text(encoding="utf-8").replace("https://127.0.0.1:8080", "http://127.0.0.1:8080")
@@ -114,6 +114,10 @@ jobs:
               p_txt = p_txt.replace("val synced = mutableListOf()", "val synced = mutableListOf<CableChannel>()")
               p_txt = p_txt.replace("val endpoints = mutableListOf()", "val endpoints = mutableListOf<Pair<String, String>>()")
               p_txt = p_txt.replace("list: List)", "list: List<CableChannel>)")
+              p_txt = p_txt.replace("val genres: List)", "val genres: List<String>)")
+              p_txt = p_txt.replace("val foundCats = mutableListOf()", "val foundCats = mutableListOf<Pair<CatMeta, CheckBox>>()")
+              p_txt = p_txt.replace("val parsed = mutableListOf()", "val parsed = mutableListOf<CatMeta>()")
+              p_txt = p_txt.replace("val genres = mutableListOf()", "val genres = mutableListOf<String>()")
               p_path.write_text(p_txt, encoding="utf-8")
           '
 

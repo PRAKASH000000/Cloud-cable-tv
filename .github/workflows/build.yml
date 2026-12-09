@@ -5,6 +5,9 @@ on:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,7 +15,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Rescue Files & Write Clean XMLs
+      - name: Rescue Files & Decode Exact XMLs
         run: |
           mkdir -p clean_app/src/main/res/xml
           mkdir -p clean_app/src/main/java/com/example/cloudcable
@@ -32,54 +35,48 @@ jobs:
             rm -rf clean_app
           fi
 
-          # Write byte-perfect AndroidManifest.xml (strictly http:// namespace)
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com">
+          # Decode byte-exact AndroidManifest.xml & tv_input_meta.xml (immune to mobile https auto-replace)
+          python3 -c '
+          import base64
+          manifest = (
+              "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFu"
+              "ZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CgogICAg"
+              "PHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5JTlRFUk5F"
+              "VCIgLz4KICAgIDx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJjb20uYW5kcm9pZC5wcm92"
+              "aWRlcnMudHYucGVybWlzc2lvbi5SRUFEX0VQR19EQVRBIiAvPgogICAgPHVzZXMtcGVybWlzc2lv"
+              "biBhbmRyb2lkOm5hbWU9ImNvbS5hbmRyb2lkLnByb3ZpZGVycy50di5wZXJtaXNzaW9uLldSSVRF"
+              "X0VQR19EQVRBIiAvPgoKICAgIDx1c2VzLWZlYXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnNv"
+              "ZnR3YXJlLmxlYW5iYWNrIiBhbmRyb2lkOnJlcXVpcmVkPSJmYWxzZSIgLz4KICAgIDx1c2VzLWZl"
+              "YXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnNvZnR3YXJlLmxpdmVfdHYiIGFuZHJvaWQ6cmVx"
+              "dWlyZWQ9InRydWUiIC8+CiAgICA8dXNlcy1mZWF0dXJlIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5o"
+              "YXJkd2FyZS50b3VjaHNjcmVlbiIgYW5kcm9pZDpyZXF1aXJlZD0iZmFsc2UiIC8+CgogICAgPGFw"
+              "cGxpY2F0aW9uCiAgICAgICAgYW5kcm9pZDpsYWJlbD0iQ2xvdWRTdHJlYW0gQ2FibGUgVFYiCiAg"
+              "ICAgICAgYW5kcm9pZDp1c2VzQ2xlYXJ0ZXh0VHJhZmZpYz0idHJ1ZSI+CgogICAgICAgIDxhY3Rp"
+              "dml0eQogICAgICAgICAgICBhbmRyb2lkOm5hbWU9Ii5TZXR1cEFjdGl2aXR5IgogICAgICAgICAg"
+              "ICBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIgogICAgICAgICAgICBhbmRyb2lkOnRoZW1lPSJAYW5k"
+              "cm9pZDpzdHlsZS9UaGVtZS5EZXZpY2VEZWZhdWx0IiAvPgoKICAgICAgICA8c2VydmljZQogICAg"
+              "ICAgICAgICBhbmRyb2lkOm5hbWU9Ii5DbG91ZFR2SW5wdXRTZXJ2aWNlIgogICAgICAgICAgICBh"
+              "bmRyb2lkOmxhYmVsPSJDbG91ZFN0cmVhbSBDYWJsZSBUViIKICAgICAgICAgICAgYW5kcm9pZDpw"
+              "ZXJtaXNzaW9uPSJhbmRyb2lkLnBlcm1pc3Npb24uQklORF9UVl9JTlBVVCIKICAgICAgICAgICAg"
+              "YW5kcm9pZDpleHBvcnRlZD0idHJ1ZSI+CiAgICAgICAgICAgIDxpbnRlbnQtZmlsdGVyPgogICAg"
+              "ICAgICAgICAgICAgPGFjdGlvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQubWVkaWEudHYuVHZJbnB1"
+              "dFNlcnZpY2UiIC8+CiAgICAgICAgICAgIDwvaW50ZW50LWZpbHRlcj4KICAgICAgICAgICAgPG1l"
+              "dGEtZGF0YQogICAgICAgICAgICAgICAgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLm1lZGlhLnR2Lmlu"
+              "cHV0IgogICAgICAgICAgICAgICAgYW5kcm9pZDpyZXNvdXJjZT0iQHhtbC90dl9pbnB1dF9tZXRh"
+              "IiAvPgogICAgICAgIDwvc2VydmljZT4KICAgIDwvYXBwbGljYXRpb24+CjwvbWFuaWZlc3Q+Cg=="
+          )
+          meta = (
+              "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHR2LWlucHV0IHhtbG5zOmFu"
+              "ZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCIKICAgIGFu"
+              "ZHJvaWQ6c2V0dXBBY3Rpdml0eT0iY29tLmV4YW1wbGUuY2xvdWRjYWJsZS5TZXR1cEFjdGl2aXR5"
+              "IgogICAgYW5kcm9pZDpjYW5SZWNvcmQ9ImZhbHNlIiAvPgo="
+          )
+          open("app/src/main/AndroidManifest.xml", "wb").write(base64.b64decode(manifest))
+          open("app/src/main/res/xml/tv_input_meta.xml", "wb").write(base64.b64decode(meta))
+          '
 
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
-              <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
-
-              <uses-feature android:name="android.software.leanback" android:required="false" />
-              <uses-feature android:name="android.software.live_tv" android:required="true" />
-              <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
-
-              <application
-                  android:label="CloudStream Cable TV"
-                  android:usesCleartextTraffic="true">
-
-                  <activity
-                      android:name=".SetupActivity"
-                      android:exported="true"
-                      android:theme="@android:style/Theme.DeviceDefault" />
-
-                  <service
-                      android:name=".CloudTvInputService"
-                      android:label="CloudStream Cable TV"
-                      android:permission="android.permission.BIND_TV_INPUT"
-                      android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.media.tv.TvInputService" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.media.tv.input"
-                          android:resource="@xml/tv_input_meta" />
-                  </service>
-              </application>
-          </manifest>
-          EOF
-
-          # Strip leading indentation from heredoc and write tv_input_meta.xml
-          sed -i 's/^          //' app/src/main/AndroidManifest.xml
-
-          cat << 'EOF' > app/src/main/res/xml/tv_input_meta.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <tv-input xmlns:android="http://android.com"
-              android:setupActivity="com.example.cloudcable.SetupActivity"
-              android:canRecord="false" />
-          EOF
-          sed -i 's/^          //' app/src/main/res/xml/tv_input_meta.xml
+          # Fix any accidental https://127.0.0.1:8080 inside SetupActivity.kt from mobile browser paste
+          sed -i 's|https://127.0.0.1:8080|http://127.0.0.1:8080|g' app/src/main/java/com/example/cloudcable/SetupActivity.kt || true
 
           printf "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\n" > gradle.properties
 

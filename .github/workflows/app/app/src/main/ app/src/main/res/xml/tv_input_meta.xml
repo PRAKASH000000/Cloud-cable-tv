@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tv-input xmlns:android="http://android.com"
+    android:setupActivity="com.example.cloudcable.SetupActivity"
+    android:canRecord="false" />

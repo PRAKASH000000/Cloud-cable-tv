@@ -105,7 +105,6 @@ jobs:
               )
               svc_path.write_text(code, encoding="utf-8")
 
-          # Restore all <GenericType> angle brackets stripped by mobile browser paste
           p_path = pathlib.Path("app/src/main/java/com/example/cloudcable/PlayerActivity.kt")
           if p_path.exists():
               p_txt = p_path.read_text(encoding="utf-8").replace("https://127.0.0.1:8080", "http://127.0.0.1:8080")
@@ -113,6 +112,7 @@ jobs:
               p_txt = p_txt.replace("candidates: List,", "candidates: List<StreamCandidate>,")
               p_txt = p_txt.replace("val synced = mutableListOf()", "val synced = mutableListOf<CableChannel>()")
               p_txt = p_txt.replace("val endpoints = mutableListOf()", "val endpoints = mutableListOf<Pair<String, String>>()")
+              p_txt = p_txt.replace("val seenIds = mutableSetOf()", "val seenIds = mutableSetOf<String>()")
               p_txt = p_txt.replace("list: List)", "list: List<CableChannel>)")
               p_txt = p_txt.replace("val genres: List)", "val genres: List<String>)")
               p_txt = p_txt.replace("val foundCats = mutableListOf()", "val foundCats = mutableListOf<Pair<CatMeta, CheckBox>>()")

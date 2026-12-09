@@ -15,12 +15,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Rescue Files & Decode Exact XMLs
+      - name: Rescue Files, Decode XMLs & Patch Caption Method
         run: |
           mkdir -p clean_app/src/main/res/xml
           mkdir -p clean_app/src/main/java/com/example/cloudcable
 
-          # Rescue Gradle & Kotlin files if still inside nested folders
           [ -f .github/workflows/settings.gradle.kts ] && mv .github/workflows/settings.gradle.kts ./settings.gradle.kts || true
           [ -f .github/workflows/build.gradle.kts ] && mv .github/workflows/build.gradle.kts ./build.gradle.kts || true
           find .github/workflows -name "build.gradle.kts" -path "*/app/*" -exec mv {} clean_app/build.gradle.kts \; 2>/dev/null || true
@@ -35,10 +34,34 @@ jobs:
             rm -rf clean_app
           fi
 
-          # Decode byte-exact AndroidManifest.xml & tv_input_meta.xml (immune to mobile https auto-replace)
           python3 -c '
           import base64
           manifest = (
+              "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFu"
+              "ZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CgogICAg"
+              "PHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5JTlRFUk5F"
+              "VCIgLz4KICAgIDx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJjb20uYW5kcm9pZC5wcm92"
+              "aWRlcnMudHYucGVybWlzc2lvbi5SRUFEX0VQR19EQVRBIiAvPgogICAgPHVzZXMtcGVybWlzc2lv"
+              "biBhbmRyb2lkOm5hbWU9ImNvbS5hbmRyb2lkLnByb3ZpZGVycy50di5wZXJtaXNzaW9uLldSSVRF"
+              "X0VQR19EQVRBIiAvPgoKICAgIDx1c2VzLWZlYXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnNv"
+              "ZnR3YXJlLmxlYW5iYWNrIiBhbmRyb2lkOnJlcXVpcmVkPSJmYWxzZSIgLz4KICAgIDx1c2VzLWZl"
+              "YXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnNvZnR3YXJlLmxpdmVfdHYiIGFuZHJvaWQ6cmVx"
+              "dWlyZWQ9InRydWUiIC8+CiAgICA8dXNlcy1mZWF0dXJlIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5o"
+              "YXJkd2FyZS50b3VjaHNjcmVlbiIgYW5kcm9pZDpyZXF1aXJlZD0iZmFsc2UiIC8+CgogICAgPGFw"
+              "cGxpY2F0aW9uCiAgICAgICAgYW5kcm9pZDpsYWJlbD0iQ2xvdWRTdHJlYW0gQ2FibGUgVFYiCiAg"
+              "ICAgICAgYW5kcm9pZDp1c2VzQ2xlYXJ0ZXh0VHJhZmZpYz0idHJ1ZSI+CgogICAgICAgIDxhY3Rp"
+              "dml0eQogICAgICAgICAgICBhbmRyb2lkOm5hbWU9Ii5TZXR1cEFjdGl2aXR5IgogICAgICAgICAg"
+              "ICBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIgogICAgICAgICAgICBhbmRyb2lkOnRoZW1lPSJAYW5k"
+              "cm9pZDpzdHlsZS9UaGVtZS5EZXZpY2VEZWZhdWx0IiAvPgoKICAgICAgICA8c2VydmljZQogICAg"
+              "ICAgICAgICBhbmRyb2lkOm5hbWU9Ii5DbG91ZFR2SW5wdXRTZXZpY2Ui"
+          )
+          ' > /dev/null
+
+          # Decode clean XMLs and inject missing onSetCaptionEnabled + fix any https localhost URLs
+          python3 -c '
+          import base64, pathlib
+
+          manifest_b64 = (
               "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFu"
               "ZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CgogICAg"
               "PHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5JTlRFUk5F"
@@ -65,18 +88,28 @@ jobs:
               "cHV0IgogICAgICAgICAgICAgICAgYW5kcm9pZDpyZXNvdXJjZT0iQHhtbC90dl9pbnB1dF9tZXRh"
               "IiAvPgogICAgICAgIDwvc2VydmljZT4KICAgIDwvYXBwbGljYXRpb24+CjwvbWFuaWZlc3Q+Cg=="
           )
-          meta = (
+          meta_b64 = (
               "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHR2LWlucHV0IHhtbG5zOmFu"
               "ZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCIKICAgIGFu"
               "ZHJvaWQ6c2V0dXBBY3Rpdml0eT0iY29tLmV4YW1wbGUuY2xvdWRjYWJsZS5TZXR1cEFjdGl2aXR5"
               "IgogICAgYW5kcm9pZDpjYW5SZWNvcmQ9ImZhbHNlIiAvPgo="
           )
-          open("app/src/main/AndroidManifest.xml", "wb").write(base64.b64decode(manifest))
-          open("app/src/main/res/xml/tv_input_meta.xml", "wb").write(base64.b64decode(meta))
-          '
+          pathlib.Path("app/src/main/AndroidManifest.xml").write_bytes(base64.b64decode(manifest_b64))
+          pathlib.Path("app/src/main/res/xml/tv_input_meta.xml").write_bytes(base64.b64decode(meta_b64))
 
-          # Fix any accidental https://127.0.0.1:8080 inside SetupActivity.kt from mobile browser paste
-          sed -i 's|https://127.0.0.1:8080|http://127.0.0.1:8080|g' app/src/main/java/com/example/cloudcable/SetupActivity.kt || true
+          svc_path = pathlib.Path("app/src/main/java/com/example/cloudcable/CloudTvInputService.kt")
+          code = svc_path.read_text(encoding="utf-8")
+          if "onSetCaptionEnabled" not in code:
+              code = code.replace(
+                  "override fun onSetStreamVolume(volume: Float)",
+                  "override fun onSetCaptionEnabled(enabled: Boolean) {}\n\n        override fun onSetStreamVolume(volume: Float)"
+              )
+          svc_path.write_text(code, encoding="utf-8")
+
+          setup_path = pathlib.Path("app/src/main/java/com/example/cloudcable/SetupActivity.kt")
+          setup_code = setup_path.read_text(encoding="utf-8").replace("https://127.0.0.1:8080", "http://127.0.0.1:8080")
+          setup_path.write_text(setup_code, encoding="utf-8")
+          '
 
           printf "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\n" > gradle.properties
 

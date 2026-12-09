@@ -1,4 +1,4 @@
-name: Build Universal CloudCable APK
+name: Fix Folders and Build APK
 
 on:
   push:
@@ -11,6 +11,33 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Auto-Fix Nested Folders & Save Clean Layout
+        run: |
+          # Create clean Android folders at the true repository root
+          mkdir -p clean_app/src/main/res/xml
+          mkdir -p clean_app/src/main/java/com/example/cloudcable
+
+          # Rescue each file from the nested .github/workflows subfolders
+          mv .github/workflows/settings.gradle.kts ./settings.gradle.kts 2>/dev/null || true
+          mv .github/workflows/build.gradle.kts ./build.gradle.kts 2>/dev/null || true
+          find .github/workflows -name "build.gradle.kts" -path "*/app/*" -exec mv {} clean_app/build.gradle.kts \;
+          find .github/workflows -name "AndroidManifest.xml" -exec mv {} clean_app/src/main/AndroidManifest.xml \;
+          find .github/workflows -name "tv_input_meta.xml" -exec mv {} clean_app/src/main/res/xml/tv_input_meta.xml \;
+          find .github/workflows -name "SetupActivity.kt" -exec mv {} clean_app/src/main/java/com/example/cloudcable/SetupActivity.kt \;
+          find .github/workflows -name "CloudTvInputService.kt" -exec mv {} clean_app/src/main/java/com/example/cloudcable/CloudTvInputService.kt \;
+
+          # Remove accidental nested app folder inside .github/workflows and place clean app/ at root
+          rm -rf .github/workflows/app
+          if [ -f clean_app/build.gradle.kts ]; then
+            rm -rf app
+            mv clean_app app
+          else
+            rm -rf clean_app
+          fi
+
+          # Create required gradle.properties for AndroidX
+          printf "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\n" > gradle.properties
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4

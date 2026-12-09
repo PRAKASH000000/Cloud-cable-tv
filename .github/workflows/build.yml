@@ -12,22 +12,18 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Auto-Fix Nested Folders & Save Clean Layout
+      - name: Rescue Files & Write Clean XMLs
         run: |
-          # Create clean Android folders at the true repository root
           mkdir -p clean_app/src/main/res/xml
           mkdir -p clean_app/src/main/java/com/example/cloudcable
 
-          # Rescue each file from the nested .github/workflows subfolders
-          mv .github/workflows/settings.gradle.kts ./settings.gradle.kts 2>/dev/null || true
-          mv .github/workflows/build.gradle.kts ./build.gradle.kts 2>/dev/null || true
-          find .github/workflows -name "build.gradle.kts" -path "*/app/*" -exec mv {} clean_app/build.gradle.kts \;
-          find .github/workflows -name "AndroidManifest.xml" -exec mv {} clean_app/src/main/AndroidManifest.xml \;
-          find .github/workflows -name "tv_input_meta.xml" -exec mv {} clean_app/src/main/res/xml/tv_input_meta.xml \;
-          find .github/workflows -name "SetupActivity.kt" -exec mv {} clean_app/src/main/java/com/example/cloudcable/SetupActivity.kt \;
-          find .github/workflows -name "CloudTvInputService.kt" -exec mv {} clean_app/src/main/java/com/example/cloudcable/CloudTvInputService.kt \;
+          # Rescue Gradle & Kotlin files if still inside nested folders
+          [ -f .github/workflows/settings.gradle.kts ] && mv .github/workflows/settings.gradle.kts ./settings.gradle.kts || true
+          [ -f .github/workflows/build.gradle.kts ] && mv .github/workflows/build.gradle.kts ./build.gradle.kts || true
+          find .github/workflows -name "build.gradle.kts" -path "*/app/*" -exec mv {} clean_app/build.gradle.kts \; 2>/dev/null || true
+          find .github/workflows -name "SetupActivity.kt" -exec mv {} clean_app/src/main/java/com/example/cloudcable/SetupActivity.kt \; 2>/dev/null || true
+          find .github/workflows -name "CloudTvInputService.kt" -exec mv {} clean_app/src/main/java/com/example/cloudcable/CloudTvInputService.kt \; 2>/dev/null || true
 
-          # Remove accidental nested app folder inside .github/workflows and place clean app/ at root
           rm -rf .github/workflows/app
           if [ -f clean_app/build.gradle.kts ]; then
             rm -rf app
@@ -36,7 +32,55 @@ jobs:
             rm -rf clean_app
           fi
 
-          # Create required gradle.properties for AndroidX
+          # Write byte-perfect AndroidManifest.xml (strictly http:// namespace)
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com">
+
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
+              <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
+
+              <uses-feature android:name="android.software.leanback" android:required="false" />
+              <uses-feature android:name="android.software.live_tv" android:required="true" />
+              <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+              <application
+                  android:label="CloudStream Cable TV"
+                  android:usesCleartextTraffic="true">
+
+                  <activity
+                      android:name=".SetupActivity"
+                      android:exported="true"
+                      android:theme="@android:style/Theme.DeviceDefault" />
+
+                  <service
+                      android:name=".CloudTvInputService"
+                      android:label="CloudStream Cable TV"
+                      android:permission="android.permission.BIND_TV_INPUT"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.media.tv.TvInputService" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.media.tv.input"
+                          android:resource="@xml/tv_input_meta" />
+                  </service>
+              </application>
+          </manifest>
+          EOF
+
+          # Strip leading indentation from heredoc and write tv_input_meta.xml
+          sed -i 's/^          //' app/src/main/AndroidManifest.xml
+
+          cat << 'EOF' > app/src/main/res/xml/tv_input_meta.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <tv-input xmlns:android="http://android.com"
+              android:setupActivity="com.example.cloudcable.SetupActivity"
+              android:canRecord="false" />
+          EOF
+          sed -i 's/^          //' app/src/main/res/xml/tv_input_meta.xml
+
           printf "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\n" > gradle.properties
 
       - name: Set up JDK 17

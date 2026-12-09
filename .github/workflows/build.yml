@@ -20,7 +20,6 @@ jobs:
           mkdir -p clean_app/src/main/res/xml
           mkdir -p clean_app/src/main/java/com/example/cloudcable
 
-          # Copy existing app folder if already at root, and rescue any files inside nested subfolders
           [ -d app ] && cp -r app/* clean_app/ 2>/dev/null || true
           [ -f .github/workflows/settings.gradle.kts ] && mv .github/workflows/settings.gradle.kts ./settings.gradle.kts || true
           [ -f .github/workflows/build.gradle.kts ] && mv .github/workflows/build.gradle.kts ./build.gradle.kts || true
@@ -40,19 +39,18 @@ jobs:
           python3 -c '
           import base64, pathlib
 
-          # Manifest with BOTH Android TV Home Launcher (PlayerActivity) AND Blue Live Channels Service
           manifest_b64 = (
               "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFu"
               "ZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CgogICAg"
               "PHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5JTlRFUk5F"
-              "VCIgLz4KICAgIDx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJjb20uYW5kcm9pZC5wcm92"
-              "aWRlcnMudHYucGVybWlzc2lvbi5SRUFEX0VQR19EQVRBIiAvPgogICAgPHVzZXMtcGVybWlzc2lv"
-              "biBhbmRyb2lkOm5hbWU9ImNvbS5hbmRyb2lkLnByb3ZpZGVycy50di5wZXJtaXNzaW9uLldSSVRF"
-              "X0VQR19EQVRBIiAvPgoKICAgIDx1c2VzLWZlYXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnNv"
-              "ZnR3YXJlLmxlYW5iYWNrIiBhbmRyb2lkOnJlcXVpcmVkPSJmYWxzZSIgLz4KICAgIDx1c2VzLWZl"
-              "YXR1cmUgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnNvZnR3YXJlLmxpdmVfdHYiIGFuZHJvaWQ6cmVx"
-              "dWlyZWQ9ImZhbHNlIiAvPgogICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJv"
-              "aWQucGVybWlzc2lvbi5BQ0NFU1NfTkVUV09SS19TVEFURSIgLz4KICAgIDx1c2VzLWZlYXR1cmUg"
+              "VCIgLz4KICAgIDx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLnBlcm1pc3Np"
+              "b24uQUNDRVNTX05FVFdPUktfU1RBVEUiIC8+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6"
+              "bmFtZT0iY29tLmFuZHJvaWQucHJvdmlkZXJzLnR2LnBlcm1pc3Npb24uUkVBRF9FUEdfREFUQSIg"
+              "Lz4KICAgIDx1c2VzLXBlcm1pc3Npb24gYW5kcm9pZDpuYW1lPSJjb20uYW5kcm9pZC5wcm92aWRl"
+              "cnMudHYucGVybWlzc2lvbi5XUklURV9FUEdfREFUQSIgLz4KCiAgICA8dXNlcy1mZWF0dXJlIGFu"
+              "ZHJvaWQ6bmFtZT0iYW5kcm9pZC5zb2Z0d2FyZS5sZWFuYmFjayIgYW5kcm9pZDpyZXF1aXJlZD0i"
+              "ZmFsc2UiIC8+CiAgICA8dXNlcy1mZWF0dXJlIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5zb2Z0d2Fy"
+              "ZS5saXZlX3R2IiBhbmRyb2lkOnJlcXVpcmVkPSJmYWxzZSIgLz4KICAgIDx1c2VzLWZlYXR1cmUg"
               "YW5kcm9pZDpuYW1lPSJhbmRyb2lkLmhhcmR3YXJlLnRvdWNoc2NyZWVuIiBhbmRyb2lkOnJlcXVp"
               "cmVkPSJmYWxzZSIgLz4KCiAgICA8YXBwbGljYXRpb24KICAgICAgICBhbmRyb2lkOmxhYmVsPSJD"
               "bG91ZFN0cmVhbSBDYWJsZSBUViIKICAgICAgICBhbmRyb2lkOnVzZXNDbGVhcnRleHRUcmFmZmlj"
@@ -60,25 +58,25 @@ jobs:
               "YXllckFjdGl2aXR5IgogICAgICAgICAgICBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIgogICAgICAg"
               "ICAgICBhbmRyb2lkOmNvbmZpZ0NoYW5nZXM9Im9yaWVudGF0aW9ufHNjcmVlblNpemV8a2V5Ym9h"
               "cmR8a2V5Ym9hcmRIaWRkZW58bmF2aWdhdGlvbiIKICAgICAgICAgICAgYW5kcm9pZDp0aGVtZT0i"
-              "QGFuZHJvaWQ6c3R5bGUvVGhlbWUuRGV2aWNlRGVmYXVsdC5Ob0FjdGlvbkJhci5GdWxsU2NyZWVu"
-              "Ij4KICAgICAgICAgICAgPGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0aW9uIGFu"
-              "ZHJvaWQ6bmFtZT0iYW5kcm9pZC5pbnRlbnQuYWN0aW9uLk1BSU4iIC8+CiAgICAgICAgICAgICAg"
-              "ICA8Y2F0ZWdvcnkgYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MQVVOQ0hF"
-              "UiIgLz4KICAgICAgICAgICAgICAgIDxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50"
-              "ZW50LmNhdGVnb3J5LkxFQU5CQUNLX0xBVU5DSEVSIiAvPgogICAgICAgICAgICA8L2ludGVudC1m"
-              "aWx0ZXI+CiAgICAgICAgPC9hY3Rpdml0eT4KCiAgICAgICAgPGFjdGl2aXR5CiAgICAgICAgICAg"
-              "IGFuZHJvaWQ6bmFtZT0iLlNldHVwQWN0aXZpdHkiCiAgICAgICAgICAgIGFuZHJvaWQ6ZXhwb3J0"
-              "ZWQ9InRydWUiCiAgICAgICAgICAgIGFuZHJvaWQ6dGhlbWU9IkBhbmRyb2lkOnN0eWxlL1RoZW1l"
-              "LkRldmljZURlZmF1bHQiIC8+CgogICAgICAgIDxzZXJ2aWNlCiAgICAgICAgICAgIGFuZHJvaWQ6"
-              "bmFtZT0iLkNsb3VkVHZJbnB1dFNlcnZpY2UiCiAgICAgICAgICAgIGFuZHJvaWQ6bGFiZWw9IkNs"
-              "b3VkU3RyZWFtIENhYmxlIFRWIgogICAgICAgICAgICBhbmRyb2lkOnBlcm1pc3Npb249ImFuZHJv"
-              "aWQucGVybWlzc2lvbi5CSU5EX1RWX0lOUFVUIgogICAgICAgICAgICBhbmRyb2lkOmV4cG9ydGVk"
-              "PSJ0cnVlIj4KICAgICAgICAgICAgPGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0"
-              "aW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5tZWRpYS50di5UdklucHV0U2VydmljZSIgLz4KICAg"
-              "ICAgICAgICAgPC9pbnRlbnQtZmlsdGVyPgogICAgICAgICAgICA8bWV0YS1kYXRhCiAgICAgICAg"
-              "ICAgICAgICBhbmRyb2lkOm5hbWU9ImFuZHJvaWQubWVkaWEudHYuaW5wdXQiCiAgICAgICAgICAg"
-              "ICAgICBhbmRyb2lkOnJlc291cmNlPSJAeG1sL3R2X2lucHV0X21ldGEiIC8+CiAgICAgICAgPC9z"
-              "ZXJ2aWNlPgogICAgPC9hcHBsaWNhdGlvbj4KPC9tYW5pZmVzdD4K"
+              "QGFuZHJvaWQ6c3R5bGUvVGhlbWUuTm9UaXRsZUJhci5GdWxsc2NyZWVuIj4KICAgICAgICAgICAg"
+              "PGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0aW9uIGFuZHJvaWQ6bmFtZT0iYW5k"
+              "cm9pZC5pbnRlbnQuYWN0aW9uLk1BSU4iIC8+CiAgICAgICAgICAgICAgICA8Y2F0ZWdvcnkgYW5k"
+              "cm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5jYXRlZ29yeS5MQVVOQ0hFUiIgLz4KICAgICAgICAg"
+              "ICAgICAgIDxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxF"
+              "QU5CQUNLX0xBVU5DSEVSIiAvPgogICAgICAgICAgICA8L2ludGVudC1maWx0ZXI+CiAgICAgICAg"
+              "PC9hY3Rpdml0eT4KCiAgICAgICAgPGFjdGl2aXR5CiAgICAgICAgICAgIGFuZHJvaWQ6bmFtZT0i"
+              "LlNldHVwQWN0aXZpdHkiCiAgICAgICAgICAgIGFuZHJvaWQ6ZXhwb3J0ZWQ9InRydWUiCiAgICAg"
+              "ICAgICAgIGFuZHJvaWQ6dGhlbWU9IkBhbmRyb2lkOnN0eWxlL1RoZW1lLkRldmljZURlZmF1bHQi"
+              "IC8+CgogICAgICAgIDxzZXJ2aWNlCiAgICAgICAgICAgIGFuZHJvaWQ6bmFtZT0iLkNsb3VkVHZJ"
+              "bnB1dFNlcnZpY2UiCiAgICAgICAgICAgIGFuZHJvaWQ6bGFiZWw9IkNsb3VkU3RyZWFtIENhYmxl"
+              "IFRWIgogICAgICAgICAgICBhbmRyb2lkOnBlcm1pc3Npb249ImFuZHJvaWQucGVybWlzc2lvbi5C"
+              "SU5EX1RWX0lOUFVUIgogICAgICAgICAgICBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIj4KICAgICAg"
+              "ICAgICAgPGludGVudC1maWx0ZXI+CiAgICAgICAgICAgICAgICA8YWN0aW9uIGFuZHJvaWQ6bmFt"
+              "ZT0iYW5kcm9pZC5tZWRpYS50di5UdklucHV0U2VydmljZSIgLz4KICAgICAgICAgICAgPC9pbnRl"
+              "bnQtZmlsdGVyPgogICAgICAgICAgICA8bWV0YS1kYXRhCiAgICAgICAgICAgICAgICBhbmRyb2lk"
+              "Om5hbWU9ImFuZHJvaWQubWVkaWEudHYuaW5wdXQiCiAgICAgICAgICAgICAgICBhbmRyb2lkOnJl"
+              "c291cmNlPSJAeG1sL3R2X2lucHV0X21ldGEiIC8+CiAgICAgICAgPC9zZXJ2aWNlPgogICAgPC9h"
+              "cHBsaWNhdGlvbj4KPC9tYW5pZmVzdD4K"
           )
           meta_b64 = (
               "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPHR2LWlucHV0IHhtbG5zOmFu"
@@ -89,7 +87,6 @@ jobs:
           pathlib.Path("app/src/main/AndroidManifest.xml").write_bytes(base64.b64decode(manifest_b64))
           pathlib.Path("app/src/main/res/xml/tv_input_meta.xml").write_bytes(base64.b64decode(meta_b64))
 
-          # Ensure media3-ui dependency is present in app/build.gradle.kts
           gradle_path = pathlib.Path("app/build.gradle.kts")
           g_text = gradle_path.read_text(encoding="utf-8")
           if "media3-ui" not in g_text:
@@ -99,7 +96,6 @@ jobs:
               )
               gradle_path.write_text(g_text, encoding="utf-8")
 
-          # Ensure onSetCaptionEnabled is present in CloudTvInputService.kt
           svc_path = pathlib.Path("app/src/main/java/com/example/cloudcable/CloudTvInputService.kt")
           code = svc_path.read_text(encoding="utf-8")
           if "onSetCaptionEnabled" not in code:

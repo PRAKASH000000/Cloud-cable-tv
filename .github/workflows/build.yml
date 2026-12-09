@@ -15,7 +15,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Rescue Files, Inject Media3-UI & Decode Launcher Manifest
+      - name: Rescue Files, Fix Mobile Paste Brackets & Build XMLs
         run: |
           mkdir -p clean_app/src/main/res/xml
           mkdir -p clean_app/src/main/java/com/example/cloudcable
@@ -37,7 +37,7 @@ jobs:
           fi
 
           python3 -c '
-          import base64, pathlib
+          import base64, pathlib, re
 
           manifest_b64 = (
               "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFu"
@@ -105,10 +105,16 @@ jobs:
               )
               svc_path.write_text(code, encoding="utf-8")
 
-          for kt_name in ["SetupActivity.kt", "PlayerActivity.kt"]:
-              p = pathlib.Path(f"app/src/main/java/com/example/cloudcable/{kt_name}")
-              if p.exists():
-                  p.write_text(p.read_text(encoding="utf-8").replace("https://127.0.0.1:8080", "http://127.0.0.1:8080"), encoding="utf-8")
+          # Restore any <GenericType> angle brackets stripped by mobile browser paste
+          p_path = pathlib.Path("app/src/main/java/com/example/cloudcable/PlayerActivity.kt")
+          if p_path.exists():
+              p_txt = p_path.read_text(encoding="utf-8").replace("https://127.0.0.1:8080", "http://127.0.0.1:8080")
+              p_txt = p_txt.replace("val candidates = mutableListOf()", "val candidates = mutableListOf<StreamCandidate>()")
+              p_txt = p_txt.replace("candidates: List,", "candidates: List<StreamCandidate>,")
+              p_txt = p_txt.replace("val synced = mutableListOf()", "val synced = mutableListOf<CableChannel>()")
+              p_txt = p_txt.replace("val endpoints = mutableListOf()", "val endpoints = mutableListOf<Pair<String, String>>()")
+              p_txt = p_txt.replace("list: List)", "list: List<CableChannel>)")
+              p_path.write_text(p_txt, encoding="utf-8")
           '
 
           printf "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\nkotlin.code.style=official\n" > gradle.properties
